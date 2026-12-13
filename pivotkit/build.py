@@ -27,10 +27,12 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 NAME = "pivotkit"
 # The social preview reads as a flow: data in, a pivot view, a report out. Every word on it is in
-# the pivotkit README or documentation: "Excel's PivotTable" is the README's first line; the ways to
-# use it are its package table; the sources are docs/reference/sources.md; the report formats are
-# docs/reference/report.md and the links docs/reference/delivery.md.
-VALUE = "Excel's PivotTable, for the web"
+# the pivotkit README or documentation: the two lines beside the name are the start of the README's
+# first sentence, its tagline ("The pivot report people build themselves, and your apps, scripts and
+# AI clients reuse it."), whose second half the flow below shows; the ways to use it are its package
+# table; the sources are docs/reference/sources.md; the report formats are docs/reference/report.md
+# and the links docs/reference/delivery.md.
+VALUE = ("The pivot report", "people build themselves")
 SOURCES = ("File", "HTTP", "Code")
 WAYS = ("Browser · CLI", "REST · MCP")
 REPORTS = ("Excel", "HTML", "CSV", "Link")
@@ -163,7 +165,9 @@ def social(c: Palette) -> str:
     body = f'<rect width="1280" height="640" fill="{c.bg}"/>'
     body += f'<g transform="translate({margin} 56) scale(0.3)">{table(c)}</g>'
     body += sans_text(NAME, 224, 150, 84, c.text, "extrabold", tracking=-0.03)[0]
-    body += placed(VALUE, right, 144, 42, c.sub, align="right")[0]
+    # Two lines, centred on the name's height, right-aligned to the flow's right edge.
+    for i, line in enumerate(VALUE):
+        body += placed(line, right, 120 + i * 52, 42, c.sub, align="right")[0]
     # Sources on the left edge, reports on the right edge, the view centred, arrows in the gaps.
     centre, gap, size = 404, 26, 40
     sources_end = margin + max(chip_width(s, size) for s in SOURCES)
