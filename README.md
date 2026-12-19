@@ -67,8 +67,11 @@ Every project's documentation site is built with [Zensical](https://zensical.org
 yellow) on cards and headings, a hero on the start page, plain tables with visible code. The
 action in [`docs-site/`](docs-site/action.yml) adds the design and builds the site strictly into
 `site/`; the Zensical version is pinned in [`docs-site/requirements.txt`](docs-site/requirements.txt).
-Dependabot keeps both current here, and in each project the action reference, so a change to the
-design reaches a project as a Dependabot pull request after a new tag here.
+Dependabot keeps both current here. How a change reaches a project depends on how it pins the action:
+
+- A project that pins a tag (`@<sha> # vX.Y.Z`) gets a Dependabot pull request after a new tag here.
+- A project that pins a commit of `main` (`@<sha> # main`) moves it by hand; Dependabot does not
+  follow it. A container image that builds the site reads the same commit as `BRAND_COMMIT`.
 
 A project needs:
 
@@ -76,8 +79,9 @@ A project needs:
   (`extra_css = ["assets/site.css"]`, `font = false`, the two palettes);
 - its pages in `docs/`, the icon as `docs/assets/icon.svg` (the hero shows it);
   `docs/assets/site.css` in `.gitignore`, the action copies it in;
-- a workflow that checks out the project, runs `eizedev/brand/docs-site@<sha> # vX.Y.Z`, uploads
-  `site/` with `actions/upload-pages-artifact` and deploys it with `actions/deploy-pages`;
+- a workflow that checks out the project, runs `eizedev/brand/docs-site@<sha> # vX.Y.Z` (or a
+  commit of `main`, see above), uploads `site/` with `actions/upload-pages-artifact` and deploys
+  it with `actions/deploy-pages`;
 - the start page markup from [`docs-site/example/docs/index.md`](docs-site/example/docs/index.md)
   (`hero`, `cards`).
 
