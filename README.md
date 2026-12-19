@@ -67,8 +67,12 @@ Every project's documentation site is built with [Zensical](https://zensical.org
 yellow) on cards and headings, a hero on the start page, plain tables with visible code. The
 action in [`docs-site/`](docs-site/action.yml) adds the design and builds the site strictly into
 `site/`; the Zensical version is pinned in [`docs-site/requirements.txt`](docs-site/requirements.txt).
-Dependabot keeps both current here, and in each project the action reference, so a change to the
-design reaches a project as a Dependabot pull request after a new tag here.
+Dependabot keeps both current here. How a change reaches a project depends on how it pins the action:
+
+- A project that pins a tag (`@<sha> # vX.Y.Z`) gets a Dependabot pull request after a new tag here.
+- A project that pins a commit of `main` (`@<sha> # main`), such as one whose container image also
+  builds the site from this commit (`BRAND_COMMIT`), moves that commit by hand. Dependabot does not
+  follow it.
 
 A project needs:
 
