@@ -65,7 +65,8 @@ uv run pagestone/build.py
 Every project's documentation site is built with [Zensical](https://zensical.org/) and the design in
 [`docs-site/site.css`](docs-site/site.css): the icon's colours (router blue, access point green, mesh
 yellow) on cards and headings, a hero on the start page, plain tables with visible code. The
-action in [`docs-site/`](docs-site/action.yml) adds the design and builds the site strictly into
+action in [`docs-site/`](docs-site/action.yml) adds the design and the shared footer, which links
+[eize.dev](https://eize.dev/) after each site's `copyright` text, and builds the site strictly into
 `site/`; the Zensical version is pinned in [`docs-site/requirements.txt`](docs-site/requirements.txt).
 Dependabot keeps both current here. How a change reaches a project depends on how it pins the action:
 
@@ -76,7 +77,9 @@ Dependabot keeps both current here. How a change reaches a project depends on ho
 A project needs:
 
 - `zensical.toml`, starting from [`docs-site/example/zensical.toml`](docs-site/example/zensical.toml)
-  (`extra_css = ["assets/site.css"]`, `font = false`, the two palettes);
+  (`extra_css = ["assets/site.css"]`, `font = false`, `custom_dir = "overrides"`, the two palettes);
+- `overrides/partials/.gitignore` with the line `copyright.html`: the action copies the footer in,
+  and the file keeps the folder, which Zensical needs to exist;
 - its pages in `docs/`, the icon as `docs/assets/icon.svg` (the hero shows it);
   `docs/assets/site.css` in `.gitignore`, the action copies it in;
 - a workflow that checks out the project, runs `eizedev/brand/docs-site@<sha> # vX.Y.Z` (or a
@@ -89,6 +92,7 @@ Local preview, from the project's root:
 
 ```sh
 curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css
+curl -fsSo overrides/partials/copyright.html https://raw.githubusercontent.com/eizedev/brand/main/docs-site/partials/copyright.html
 uvx zensical@<version from docs-site/requirements.txt> serve
 ```
 
