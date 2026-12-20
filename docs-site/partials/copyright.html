@@ -1,0 +1,21 @@
+{#-
+  This file was automatically generated - do not edit
+-#}
+<div class="md-copyright">
+  {% if config.copyright %}
+    <div class="md-copyright__highlight">
+      {{ config.copyright }}
+      {# BEGIN eizedev: every site links eize.dev. Edit only the lines between BEGIN and END: the
+         rest of this file is Zensical's own partials/copyright.html, header included, and the
+         docs-site workflow fails when it no longer matches. #}
+      · <a href="https://eize.dev/">More projects on eize.dev</a>
+      {# END eizedev #}
+    </div>
+  {% endif %}
+  {% if not config.extra.generator == false %}
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  {% endif %}
+</div>

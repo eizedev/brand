@@ -16,6 +16,8 @@ logo = "assets/icon.svg"
 favicon = "assets/icon.svg"
 # Fonts come from the system; nothing is loaded from Google.
 font = false
+# The action copies the shared footer (partials/copyright.html, with the link to eize.dev) in here.
+custom_dir = "overrides"
 features = [
   "content.code.copy",
   "navigation.footer",

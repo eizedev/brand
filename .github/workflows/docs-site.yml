@@ -21,3 +21,13 @@ jobs:
         with:
           working-directory: docs-site/example
       - run: test -f docs-site/example/site/index.html
+      - name: The footer partial still matches Zensical's own
+        # Outside its marked lines, docs-site/partials/copyright.html is Zensical's partial. A
+        # Zensical update that changes it fails here, so the override never hides that change.
+        run: |
+          theirs=$(uv run --no-project --with-requirements docs-site/requirements.txt python -c \
+            "import pathlib, zensical_ui; print(pathlib.Path(zensical_ui.__file__).parent / 'templates/partials/copyright.html')")
+          diff <(sed '/BEGIN eizedev/,/END eizedev/d' docs-site/partials/copyright.html) "$theirs" || {
+            echo "::error::Zensical changed partials/copyright.html: take its change into docs-site/partials/copyright.html outside the eizedev lines."
+            exit 1
+          }

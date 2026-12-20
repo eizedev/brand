@@ -1,5 +1,5 @@
 name: eizedev docs site
-description: Build a Zensical documentation site with the eizedev design; the site lands in site/.
+description: Build a Zensical documentation site with the eizedev design and footer; the site lands in site/.
 inputs:
   working-directory:
     description: Directory that holds zensical.toml and docs/.
@@ -11,8 +11,23 @@ runs:
     - name: Add the design
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: mkdir -p docs/assets && cp "$GITHUB_ACTION_PATH/site.css" docs/assets/site.css
+      run: |
+        if git ls-files --error-unmatch overrides/partials/copyright.html >/dev/null 2>&1; then
+          echo '::error::overrides/partials/copyright.html belongs to the action: remove the project'"'"'s own copy.'
+          exit 1
+        fi
+        mkdir -p docs/assets overrides/partials
+        cp "$GITHUB_ACTION_PATH/site.css" docs/assets/site.css
+        cp "$GITHUB_ACTION_PATH/partials/copyright.html" overrides/partials/copyright.html
     - name: Build
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: uv run --no-project --with-requirements "$GITHUB_ACTION_PATH/requirements.txt" zensical build --strict --clean
+    - name: Check the footer
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        grep -q 'href="https://eize.dev/">More projects on eize.dev</a>' site/index.html || {
+          echo '::error::The footer has no link to eize.dev: zensical.toml needs custom_dir = "overrides" and a copyright text.'
+          exit 1
+        }
