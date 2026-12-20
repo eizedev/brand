@@ -26,7 +26,7 @@ from brand import DARK, LIGHT, Palette, glyph, text, text_width, write_png, writ
 
 HERE = Path(__file__).resolve().parent
 SVG, PNG, FAV = HERE / "svg", HERE / "png", HERE / "favicon"
-TAGLINE = "pivotkit · Home Assistant · Synology · PowerShell"
+TAGLINE = "pivotkit · Pagestone · Home Assistant · Synology · PowerShell"
 
 
 def mark(c: Palette | None, mono: str | None = None, scale: float = 1.0) -> str:
@@ -83,7 +83,9 @@ def build() -> dict[str, Path]:
 
     _, width = wordmark_body(DARK, 150, 0, 0)
     wordmark, _ = wordmark_body(DARK, 150, (1280 - width) / 2, 330)
-    tagline, _ = text(TAGLINE, (1280 - text_width(TAGLINE, 34)) / 2, 420, 34, DARK.sub)
+    # 34 px, smaller only when the tagline would leave less than 80 px on each side
+    size = min(34, 34 * 1120 / text_width(TAGLINE, 34))
+    tagline, _ = text(TAGLINE, (1280 - text_width(TAGLINE, size)) / 2, 420, size, DARK.sub)
     paths["social-preview"] = write_svg(
         SVG / "social-preview.svg", 1280, 640, f'<rect width="1280" height="640" fill="{DARK.bg}"/>' + wordmark + tagline
     )
