@@ -12,6 +12,10 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
+        if git ls-files --error-unmatch overrides/partials/copyright.html >/dev/null 2>&1; then
+          echo '::error::overrides/partials/copyright.html belongs to the action: remove the project'"'"'s own copy.'
+          exit 1
+        fi
         mkdir -p docs/assets overrides/partials
         cp "$GITHUB_ACTION_PATH/site.css" docs/assets/site.css
         cp "$GITHUB_ACTION_PATH/partials/copyright.html" overrides/partials/copyright.html
@@ -23,7 +27,7 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        grep -q 'href="https://eize.dev/"' site/index.html || {
+        grep -q 'href="https://eize.dev/">More projects on eize.dev</a>' site/index.html || {
           echo '::error::The footer has no link to eize.dev: zensical.toml needs custom_dir = "overrides" and a copyright text.'
           exit 1
         }
