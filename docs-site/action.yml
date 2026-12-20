@@ -19,3 +19,11 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: uv run --no-project --with-requirements "$GITHUB_ACTION_PATH/requirements.txt" zensical build --strict --clean
+    - name: Check the footer
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        grep -q 'href="https://eize.dev/"' site/index.html || {
+          echo '::error::The footer has no link to eize.dev: zensical.toml needs custom_dir = "overrides" and a copyright text.'
+          exit 1
+        }
