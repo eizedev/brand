@@ -10,11 +10,16 @@ updates:
     commit-message:
       prefix: "ci(deps)"
 
-  - package-ecosystem: "pip"
+  # requirements.in and the requirements.txt that `uv pip compile` locks from it, by hash.
+  - package-ecosystem: "uv"
     directory: "/docs-site"
     schedule:
       interval: "weekly"
     cooldown:
       default-days: 7
+    groups:
+      # One pull request for Zensical and what it needs: every site gets them together.
+      docs-site:
+        patterns: ["*"]
     commit-message:
       prefix: "build(deps)"

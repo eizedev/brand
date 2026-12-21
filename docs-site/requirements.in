@@ -1,0 +1,3 @@
+# The Zensical version every site is built with. requirements.txt locks it with everything it
+# needs, by hash; after a change here run the command in its first lines. Dependabot updates both.
+zensical==0.1.7
