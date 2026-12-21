@@ -33,7 +33,7 @@ jobs:
           differs=$(diff <(plain "$RUNNER_TEMP/locked.txt") <(plain requirements.txt) | grep '^[<>]' | grep -v '^> *--hash=' || true)
           if [ -n "$differs" ]; then
             echo "$differs"
-            echo "::error::Run the command in the second line of docs-site/requirements.txt in docs-site/."
+            echo "::error::In docs-site/, delete the --hash lines of requirements.txt and run the command in its second line."
             exit 1
           fi
       - name: The footer partial still matches Zensical's own
