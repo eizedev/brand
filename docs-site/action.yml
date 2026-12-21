@@ -22,8 +22,8 @@ runs:
     - name: Install Zensical
       # `uv run --with-requirements` ignores a wrong hash; `uv pip install` stops at it, and with
       # --require-hashes at a package without one too. Wheels only: building a source package would
-      # fetch build tools the file does not lock. --no-config: a project's own uv settings, such as
-      # another index, do not apply here.
+      # fetch build tools the file does not lock. --no-config: a project's uv configuration files, with
+      # another index for example, do not apply here.
       shell: bash
       run: |
         uv venv --no-config --no-project --python '>=3.12' --clear "$RUNNER_TEMP/docs-site"

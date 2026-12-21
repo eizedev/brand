@@ -22,15 +22,20 @@ jobs:
           working-directory: docs-site/example
       - run: test -f docs-site/example/site/index.html
       - name: requirements.txt is what requirements.in locks
-        # Runs the command in its second line again, which keeps the locked versions. A release that
-        # only gained files since then, and so hashes, is no difference.
+        # Runs the command in its second line again without the hashes, so uv keeps the versions and
+        # takes the hashes from PyPI. Only a new hash is no difference: a release can gain files.
         working-directory: docs-site
         run: |
+          plain() { sed 's/ \\$//' "$1"; }
+          cp requirements.txt "$RUNNER_TEMP/locked.txt"
+          plain "$RUNNER_TEMP/locked.txt" | sed '/--hash=/d' > requirements.txt
           $(sed -n '2s/^# *//p' requirements.txt) --quiet
-          git diff --exit-code --ignore-matching-lines='--hash=' requirements.txt || {
+          differs=$(diff <(plain "$RUNNER_TEMP/locked.txt") <(plain requirements.txt) | grep '^[<>]' | grep -v '^> *--hash=' || true)
+          if [ -n "$differs" ]; then
+            echo "$differs"
             echo "::error::Run the command in the second line of docs-site/requirements.txt in docs-site/."
             exit 1
-          }
+          fi
       - name: The footer partial still matches Zensical's own
         # Outside its marked lines, docs-site/partials/copyright.html is Zensical's partial. A
         # Zensical update that changes it fails here, so the override never hides that change.
