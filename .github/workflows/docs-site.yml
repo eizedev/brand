@@ -17,17 +17,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The lock file has the Zensical version of requirements.in
-        run: |
-          pin=$(grep '^zensical==' docs-site/requirements.in)
-          grep -qF "$pin \\" docs-site/requirements.txt || {
-            echo "::error::docs-site/requirements.txt does not lock $pin: run the command in its first lines in docs-site/."
-            exit 1
-          }
       - uses: ./docs-site
         with:
           working-directory: docs-site/example
       - run: test -f docs-site/example/site/index.html
+      - name: requirements.txt is what requirements.in locks
+        # Runs the command in its second line again, which keeps the locked versions. A release that
+        # only gained files since then, and so hashes, is no difference.
+        working-directory: docs-site
+        run: |
+          $(sed -n '2s/^# *//p' requirements.txt) --quiet
+          git diff --exit-code --ignore-matching-lines='--hash=' requirements.txt || {
+            echo "::error::Run the command in the second line of docs-site/requirements.txt in docs-site/."
+            exit 1
+          }
       - name: The footer partial still matches Zensical's own
         # Outside its marked lines, docs-site/partials/copyright.html is Zensical's partial. A
         # Zensical update that changes it fails here, so the override never hides that change.

@@ -17,6 +17,9 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    allow:
+      # Also what Zensical needs, not only what requirements.in names.
+      - dependency-type: "all"
     groups:
       # One pull request for Zensical and what it needs: every site gets them together.
       docs-site:

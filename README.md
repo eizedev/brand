@@ -95,7 +95,7 @@ A project needs:
 - the start page markup from [`docs-site/example/docs/index.md`](docs-site/example/docs/index.md)
   (`hero`, `cards`).
 
-Local preview, from the project's root:
+Local preview, from the project's root, with the locked versions (`uv run` does not check the hashes):
 
 ```sh
 curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css
