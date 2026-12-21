@@ -19,10 +19,20 @@ runs:
         mkdir -p docs/assets overrides/partials
         cp "$GITHUB_ACTION_PATH/site.css" docs/assets/site.css
         cp "$GITHUB_ACTION_PATH/partials/copyright.html" overrides/partials/copyright.html
+    - name: Install Zensical
+      # `uv run --with-requirements` ignores a wrong hash; `uv pip install` stops at it, and with
+      # --require-hashes at a package without one too. Wheels only: building a source package would
+      # fetch build tools the file does not lock. --no-config: a project's uv configuration files, with
+      # another index for example, do not apply here.
+      shell: bash
+      run: |
+        uv venv --no-config --no-project --python '>=3.12' --clear "$RUNNER_TEMP/docs-site"
+        uv pip install --no-config --python "$RUNNER_TEMP/docs-site" --require-hashes --only-binary :all: \
+          --requirement "$GITHUB_ACTION_PATH/requirements.txt"
     - name: Build
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: uv run --no-project --with-requirements "$GITHUB_ACTION_PATH/requirements.txt" zensical build --strict --clean
+      run: '"$RUNNER_TEMP/docs-site/bin/zensical" build --strict --clean'
     - name: Check the footer
       shell: bash
       working-directory: ${{ inputs.working-directory }}

@@ -67,13 +67,16 @@ Every project's documentation site is built with [Zensical](https://zensical.org
 yellow) on cards and headings, a hero on the start page, plain tables with visible code. The
 action in [`docs-site/`](docs-site/action.yml) adds the design and the shared footer, which links
 [eize.dev](https://eize.dev/) after each site's `copyright` text, and builds the site strictly into
-`site/`; the Zensical version is pinned in [`docs-site/requirements.txt`](docs-site/requirements.txt).
-Dependabot keeps both current here. How a change reaches a project depends on how it pins the action:
+`site/`. The Zensical version is set in [`docs-site/requirements.in`](docs-site/requirements.in);
+[`docs-site/requirements.txt`](docs-site/requirements.txt) locks it with every package it needs, by
+version and hash, and the action installs exactly those. Dependabot keeps the action and the packages
+current here. How a change reaches a project depends on how it pins the action:
 
 - A project that pins a tag (`@<sha> # vX.Y.Z`) gets a Dependabot pull request after a new tag here.
 - A project that pins a commit of `main` (`@<sha> # main`) moves it by hand; Dependabot does not
   follow it. A container image that builds the site reads the same commit as `BRAND_COMMIT` and
-  fetches each file the action adds, `site.css` and `partials/copyright.html`, with its checksum.
+  fetches `requirements.txt` and each file the action adds, `site.css` and `partials/copyright.html`,
+  with its checksum. It installs with `pip install --require-hashes`.
 
 A project needs:
 
@@ -92,12 +95,12 @@ A project needs:
 - the start page markup from [`docs-site/example/docs/index.md`](docs-site/example/docs/index.md)
   (`hero`, `cards`).
 
-Local preview, from the project's root:
+Local preview, from the project's root, with the locked versions (`uv run` does not check the hashes):
 
 ```sh
 curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css
 curl -fsSo overrides/partials/copyright.html --create-dirs https://raw.githubusercontent.com/eizedev/brand/main/docs-site/partials/copyright.html
-uvx zensical@<version from docs-site/requirements.txt> serve
+uv run --no-project --with-requirements https://raw.githubusercontent.com/eizedev/brand/main/docs-site/requirements.txt zensical serve
 ```
 
 ## Using the images in a project
