@@ -12,12 +12,14 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        if git ls-files --error-unmatch overrides/partials/copyright.html >/dev/null 2>&1; then
-          echo '::error::overrides/partials/copyright.html belongs to the action: remove the project'"'"'s own copy.'
-          exit 1
-        fi
+        for file in docs/assets/image-zoom.js overrides/partials/copyright.html; do
+          if git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
+            echo "::error::$file belongs to the action: remove the project's own copy."
+            exit 1
+          fi
+        done
         mkdir -p docs/assets overrides/partials
-        cp "$GITHUB_ACTION_PATH/site.css" docs/assets/site.css
+        cp "$GITHUB_ACTION_PATH/site.css" "$GITHUB_ACTION_PATH/image-zoom.js" docs/assets/
         cp "$GITHUB_ACTION_PATH/partials/copyright.html" overrides/partials/copyright.html
     - name: Install Zensical
       # `uv run --with-requirements` ignores a wrong hash; `uv pip install` stops at it, and with
@@ -40,4 +42,11 @@ runs:
         grep -q 'href="https://eize.dev/">More projects on eize.dev</a>' site/index.html || {
           echo '::error::The footer has no link to eize.dev: zensical.toml needs custom_dir = "overrides" and a copyright text.'
           exit 1
+        }
+    - name: Check the image popup
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        grep -q '<script src="[^"]*assets/image-zoom.js"' site/index.html || {
+          echo '::warning::The pages do not open their pictures: add extra_javascript = ["assets/image-zoom.js"] to zensical.toml.'
         }

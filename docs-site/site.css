@@ -62,3 +62,16 @@
 .md-typeset .hero .hero-install code { background: var(--surface); padding: .45rem .9rem; border-radius: 8px; font-size: .78rem; }
 .md-typeset .cards > ul { display: grid !important; }
 .md-typeset .cards a { text-decoration: none; }
+/* an image opened alone (image-zoom.js) */
+img.image-zoom { cursor: zoom-in; }
+img.image-zoom:focus-visible { outline: .15rem solid var(--blue); outline-offset: .15rem; }
+html:has(dialog.image-zoom[open]) { overflow: hidden; }
+dialog.image-zoom { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; background: transparent;
+  padding: max(.5rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); }
+dialog.image-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.image-zoom::backdrop { background: rgba(0,0,0,.94); }
+/* the page's background: a drawing without one of its own keeps its contrast */
+dialog.image-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; background: var(--md-default-bg-color); }
+dialog.image-zoom button { position: fixed; z-index: 1; top: max(.6rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); width: 2.75rem; height: 2.75rem; padding: 0;
+  border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font: 1.6rem/1 system-ui, sans-serif; cursor: pointer; }
+dialog.image-zoom button:focus-visible { outline: .15rem solid #fff; outline-offset: .15rem; }

@@ -75,30 +75,53 @@ current here. How a change reaches a project depends on how it pins the action:
 - A project that pins a tag (`@<sha> # vX.Y.Z`) gets a Dependabot pull request after a new tag here.
 - A project that pins a commit of `main` (`@<sha> # main`) moves it by hand; Dependabot does not
   follow it. A container image that builds the site reads the same commit as `BRAND_COMMIT` and
-  fetches `requirements.txt` and each file the action adds, `site.css` and `partials/copyright.html`,
-  with its checksum. It installs with `pip install --require-hashes`.
+  fetches `requirements.txt` and each file the action adds, `site.css`, `image-zoom.js` and
+  `partials/copyright.html`, with its checksum. It installs with `pip install --require-hashes`.
 
 A project needs:
 
 - `zensical.toml`, starting from [`docs-site/example/zensical.toml`](docs-site/example/zensical.toml)
-  (`extra_css = ["assets/site.css"]`, `font = false`, `custom_dir = "overrides"`, the two palettes);
+  (`extra_css = ["assets/site.css"]`, `extra_javascript = ["assets/image-zoom.js"]`, `font = false`,
+  `custom_dir = "overrides"`, the two palettes);
 - a `copyright` text in `zensical.toml`: the footer link follows it, and the action fails the build
   when the link is missing;
 - `overrides/partials/.gitignore` with the line `copyright.html`: the action copies the footer in
   and owns that path, so a project keeps no `copyright.html` of its own there. The file keeps the
   folder for local previews and container builds, since Zensical stops when `custom_dir` is missing;
 - its pages in `docs/`, the icon as `docs/assets/icon.svg` (the hero shows it);
-  `docs/assets/site.css` in `.gitignore`, the action copies it in;
+  `docs/assets/site.css` and `docs/assets/image-zoom.js` in `.gitignore`, the action copies them in;
 - a workflow that checks out the project, runs `eizedev/brand/docs-site@<sha> # vX.Y.Z` (or a
   commit of `main`, see above), uploads `site/` with `actions/upload-pages-artifact` and deploys
   it with `actions/deploy-pages`;
 - the start page markup from [`docs-site/example/docs/index.md`](docs-site/example/docs/index.md)
   (`hero`, `cards`).
 
-Local preview, from the project's root, with the locked versions (`uv run` does not check the hashes):
+### Pictures
+
+[`docs-site/image-zoom.js`](docs-site/image-zoom.js) opens a picture of a page alone after a click or a
+tap, with pinch zoom on a phone; a picture that links to a larger file of the site opens that one.
+Pictures without alt text, in a link to a page, or in an element with the class `no-zoom` stay as they
+are: give live examples that class, or a click on their pictures no longer reaches them. To add it to an
+existing site:
+
+- add the `extra_javascript` line and the `.gitignore` line from the list above, and delete a copy of
+  the script the project has. The action warns while the line in `zensical.toml` is missing;
+- fetch `image-zoom.js` wherever the project fetches `site.css` itself: the commands of its local preview,
+  a container image that builds the site and its tests. Without it the pages ask for a missing file.
+
+[`docs-site/test_image_zoom.py`](docs-site/test_image_zoom.py) tests it on the example in a browser.
+
+A README on GitHub cannot run it, and GitHub gives a light and dark pair (`<picture>`) no link. Link such
+a screenshot to its light file on the documentation site, since a link cannot follow the theme:
+`<a href="https://<site>/assets/<name>-light.png"><picture>…</picture></a>`.
+
+### Local preview
+
+From the project's root, with the locked versions (`uv run` does not check the hashes):
 
 ```sh
 curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css
+curl -fsSo docs/assets/image-zoom.js https://raw.githubusercontent.com/eizedev/brand/main/docs-site/image-zoom.js
 curl -fsSo overrides/partials/copyright.html --create-dirs https://raw.githubusercontent.com/eizedev/brand/main/docs-site/partials/copyright.html
 uv run --no-project --with-requirements https://raw.githubusercontent.com/eizedev/brand/main/docs-site/requirements.txt zensical serve
 ```

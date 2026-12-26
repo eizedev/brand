@@ -33,3 +33,18 @@ hide:
 | --- | --- | --- |
 | `SrmAuthenticationError` | `class` | names in tables stay in one piece |
 | `get_system_info()` | `method` | code is visible in every column |
+
+## Pictures
+
+A click or a tap opens a picture alone. A light and dark pair:
+
+![A blue area](assets/wide.svg#only-light)
+![A dark blue area](assets/wide-dark.svg#only-dark)
+
+Two pictures side by side:
+
+<img src="assets/sized.svg" alt="Left" width="48%"> <img src="assets/sized.svg" alt="Right" width="48%">
+
+A small picture that links to a large one:
+
+[![Small](assets/sized.svg){ width="120" }](assets/wide.svg)
