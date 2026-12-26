@@ -96,12 +96,25 @@ A project needs:
 - the start page markup from [`docs-site/example/docs/index.md`](docs-site/example/docs/index.md)
   (`hero`, `cards`).
 
-[`docs-site/image-zoom.js`](docs-site/image-zoom.js) opens every picture of a page alone, as large as the
-window allows, with pinch zoom on a phone. A README on GitHub cannot do that, and GitHub leaves a
-light and dark pair (`<picture>`) without a link: link each screenshot to its file on the
-documentation site, `<a href="https://<site>/assets/<name>-light.png"><picture>…</picture></a>`.
+### Pictures
 
-Local preview, from the project's root, with the locked versions (`uv run` does not check the hashes):
+[`docs-site/image-zoom.js`](docs-site/image-zoom.js) opens a picture of a page alone after a click or a
+tap, with pinch zoom on a phone. Pictures without alt text, in a link to a page, or in an element with
+the class `no-zoom` stay as they are. To add it to an existing site:
+
+- add the `extra_javascript` line and the `.gitignore` line from the list above, and delete a copy of
+  the script the project has. The action warns while the line in `zensical.toml` is missing;
+- a container image that builds the site also fetches `image-zoom.js`, or its pages ask for a missing file.
+
+[`docs-site/test_image_zoom.py`](docs-site/test_image_zoom.py) tests it on the example in a browser.
+
+A README on GitHub cannot run it, and GitHub gives a light and dark pair (`<picture>`) no link. Link such
+a screenshot to its light file on the documentation site, since a link cannot follow the theme:
+`<a href="https://<site>/assets/<name>-light.png"><picture>…</picture></a>`.
+
+### Local preview
+
+From the project's root, with the locked versions (`uv run` does not check the hashes):
 
 ```sh
 curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css

@@ -1,18 +1,16 @@
 /*
- * Image zoom for the documentation sites, one file without dependencies (its styles are inside).
+ * Image zoom for the documentation sites, without dependencies. Its styles are in site.css: a site with a
+ * strict Content-Security-Policy blocks styles a script adds.
  *
- * Every image in a page's content becomes a link to its file. A click or a tap opens the image alone
- * in a native <dialog>, as large as the window allows; turning a phone gives it the wider side, and
- * pinch zoom works on it as on the page. The close button, Escape, a click beside the image and the
- * browser's back close it, and the focus returns to the image's link. Without JavaScript the image
- * stays as it is. An image that already links to an image file opens that file the same way; one in
- * another link or a button is left alone. A <picture> is linked as a whole and opens the source the browser
- * chose.
+ * A click or a tap on an image of a page opens it alone in a native <dialog>, at up to its own size;
+ * turning a phone gives it the wider side, and pinch zoom works on it as on the page. The close button,
+ * Escape, a click beside the image and the browser's back close it, and the focus returns to the image.
  *
- * Light and dark pairs (#only-light, #only-dark): the theme hides one image of each pair, and the
- * styles below hide its link with it, so it is no Tab stop. The site's instant navigation swaps the
- * content without a reload and drops the styles from <head>: a MutationObserver links the images of
- * each new page and puts the styles back.
+ * The image itself becomes the button. An element around it would change the page's layout (a width in
+ * percent, an SVG without a size) and stay in the Tab order while a theme or a layout hides the image.
+ *
+ * Left alone: an image without alt text, in a link or a button, and in an element with the class
+ * no-zoom. A link to an image file of the same site opens that file in the dialog.
  */
 (() => {
     if (window.__imageZoom) {
@@ -20,64 +18,43 @@
     }
     window.__imageZoom = true;
 
-    const IMAGES = ".md-content article img";
-    // images that already do something on a click, are an icon, or part of a live example
-    // (.psu-example, powershell-universal-components)
-    const SKIP = "a, button, .twemoji, .psu-example";
+    const IMAGES = '.md-content article img[alt]:not([alt=""], .image-zoom, .twemoji)';
+    const SKIP = "a, button, .no-zoom";
     const IMAGE_FILE = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
-
-    const style = document.createElement("style");
-    style.textContent = `
-a.image-zoom { display: inline-block; max-width: 100%; cursor: zoom-in; border-radius: 0.2rem; }
-a.image-zoom:focus-visible { outline: 0.15rem solid var(--md-accent-fg-color, #1976d2); outline-offset: 0.15rem; }
-[data-md-color-scheme="slate"] a.image-zoom:has(> img[src$="#only-light"]),
-[data-md-color-scheme="default"] a.image-zoom:has(> img[src$="#only-dark"]) { display: none; }
-dialog.image-zoom { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none;
-    margin: 0; border: 0; background: transparent;
-    padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
-dialog.image-zoom[open] { display: flex; align-items: center; justify-content: center; }
-dialog.image-zoom::backdrop { background: rgba(0, 0, 0, 0.94); }
-dialog.image-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
-dialog.image-zoom button { position: fixed; z-index: 1; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%;
-    top: max(0.6rem, env(safe-area-inset-top)); right: max(0.6rem, env(safe-area-inset-right));
-    background: rgba(0, 0, 0, 0.65); color: #fff; font: 1.6rem/1 system-ui, sans-serif; cursor: pointer; }
-dialog.image-zoom button:focus-visible { outline: 0.15rem solid #fff; outline-offset: 0.15rem; }`;
 
     let dialog = null;
     let opener = null;
     // a history entry of its own while open: the browser's back closes the image, not the page
     let entry = false;
-    // set while close() takes that entry back
+    // set while the close handler takes that entry back
     let leaving = false;
 
-    // the file of an image without the theme's #only-light or #only-dark; of a <picture>, the source in use
-    function fileOf(img) {
-        const file = new URL((img.closest("picture") && img.currentSrc) || img.getAttribute("src"), document.baseURI);
-        file.hash = "";
-        return file.href;
+    function markImages() {
+        for (const img of document.querySelectorAll(IMAGES)) {
+            if (!img.closest(SKIP)) {
+                img.classList.add("image-zoom");
+                img.setAttribute("role", "button");
+                img.setAttribute("aria-haspopup", "dialog");
+                img.tabIndex = 0;
+            }
+        }
     }
 
-    function linkImages() {
-        // the instant navigation removes a <style> a script added to <head>: it comes back with each page
-        if (!style.isConnected) {
-            document.head.append(style);
+    // what a click or a key on `target` opens: the element that gets the focus back, the file and its text
+    function pictureAt(target) {
+        const img = target.closest("img.image-zoom");
+        if (img) {
+            // the file in use, also of a <picture>, without the theme's #only-light or #only-dark
+            const file = new URL(img.currentSrc || img.src);
+            file.hash = "";
+            return { from: img, file: file.href, alt: img.alt };
         }
-        for (const img of document.querySelectorAll(IMAGES)) {
-            const own = img.closest("a[href]");
-            if (own && IMAGE_FILE.test(own.pathname) && !own.textContent.trim()) {
-                own.classList.add("image-zoom");
-                continue;
-            }
-            if (img.closest(SKIP)) {
-                continue;
-            }
-            const link = document.createElement("a");
-            link.className = "image-zoom";
-            link.href = fileOf(img);
-            const shown = img.closest("picture") || img;
-            shown.replaceWith(link);
-            link.append(shown);
+        const link = target.closest(".md-content article a[href]");
+        const inside = link && link.querySelector("img");
+        if (inside && !link.closest(".no-zoom") && link.origin === location.origin && IMAGE_FILE.test(link.pathname)) {
+            return { from: link, file: link.href, alt: inside.alt };
         }
+        return null;
     }
 
     function dialogElement() {
@@ -105,38 +82,48 @@ dialog.image-zoom button:focus-visible { outline: 0.15rem solid #fff; outline-of
                 history.back();
             }
             if (opener && opener.isConnected) {
-                opener.focus();
+                opener.focus({ preventScroll: true });
             }
         });
         document.body.append(dialog);
         return dialog;
     }
 
-    function open(link) {
-        const img = link.querySelector("img");
+    function open({ from, file, alt }) {
         const box = dialogElement();
         const big = box.querySelector("img");
-        big.src = img.closest("picture") ? fileOf(img) : link.href;
-        big.alt = img.alt;
-        box.setAttribute("aria-label", img.alt || "Image");
-        opener = link;
+        big.src = file;
+        big.alt = alt;
+        box.setAttribute("aria-label", alt || "Image");
+        opener = from;
         box.showModal();
         history.pushState({ imageZoom: true }, "");
         entry = true;
     }
 
+    // capturing: before the site's own listener (instant navigation), which would follow a link
     document.addEventListener("click", (e) => {
-        const link = e.target.closest && e.target.closest("a.image-zoom");
-        // a new tab or window (a modifier or the middle button) opens the file as a link does
-        if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        // with a modifier or another button, a link opens its file in a new tab as usual
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
             return;
         }
-        e.preventDefault();
-        open(link);
+        const picture = pictureAt(e.target);
+        if (picture) {
+            e.preventDefault();
+            e.stopPropagation();
+            open(picture);
+        }
+    }, true);
+
+    document.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches("img.image-zoom")) {
+            e.preventDefault();
+            open(pictureAt(e.target));
+        }
     });
 
     // The capturing listener runs before the site's own (instant navigation), which would load the page
-    // again: the back that closes the image, or the one close() sends, stays here.
+    // again: the back that closes the image, or the one the close handler sends, stays here.
     window.addEventListener("popstate", (e) => {
         if (leaving) {
             leaving = false;
@@ -148,15 +135,16 @@ dialog.image-zoom button:focus-visible { outline: 0.15rem solid #fff; outline-of
         }
     }, true);
 
+    // the instant navigation swaps the content without a reload
     let queued = false;
     new MutationObserver(() => {
         if (!queued) {
             queued = true;
             requestAnimationFrame(() => {
                 queued = false;
-                linkImages();
+                markImages();
             });
         }
     }).observe(document.body, { childList: true, subtree: true });
-    linkImages();
+    markImages();
 })();

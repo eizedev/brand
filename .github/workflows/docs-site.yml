@@ -21,10 +21,10 @@ jobs:
         with:
           working-directory: docs-site/example
       - run: test -f docs-site/example/site/index.html
-      - name: The built page loads the image popup
+      - name: The example's pictures open alone, in Chromium and WebKit
         run: |
-          test -f docs-site/example/site/assets/image-zoom.js
-          grep -q 'src="./assets/image-zoom.js"' docs-site/example/site/index.html
+          uv run --with playwright==1.66.1 playwright install --with-deps chromium webkit
+          uv run docs-site/test_image_zoom.py
       - name: requirements.txt is what requirements.in locks
         # Runs the command in its second line again without the hashes, so uv keeps the versions and
         # takes the hashes from PyPI. Only a new hash is no difference: a release can gain files.
