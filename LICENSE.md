@@ -7,7 +7,8 @@ Different parts of this repository are licensed differently.
 | `lib/`, every `build.py`, `docs-site/` (design, action, example) | MIT, see below |
 | `eizedev/` (the ❯e_ logo and everything generated from it) | All rights reserved |
 | Project folders such as `aiosynologysrm/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `fonts/` | DejaVu fonts license, see [`fonts/LICENSE-DejaVu.txt`](fonts/LICENSE-DejaVu.txt) |
+| `fonts/DejaVuSansMono-Bold.ttf` | DejaVu fonts license, see [`fonts/LICENSE-DejaVu.txt`](fonts/LICENSE-DejaVu.txt) |
+| `fonts/Inter-*.ttf` | SIL Open Font License 1.1, see [`fonts/LICENSE-Inter.txt`](fonts/LICENSE-Inter.txt) |
 
 ## The ❯e_ logo
 

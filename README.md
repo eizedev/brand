@@ -73,9 +73,10 @@ version and hash, and the action installs exactly those. Dependabot keeps the ac
 current here. How a change reaches a project depends on how it pins the action:
 
 - A project that pins a tag (`@<sha> # vX.Y.Z`) gets a Dependabot pull request after a new tag here.
-- A project that pins a commit of `main` (`@<sha> # main`) moves it by hand; Dependabot does not
-  follow it. A container image that builds the site reads the same commit as `BRAND_COMMIT` and
-  fetches `requirements.txt` and each file the action adds, `site.css`, `image-zoom.js` and
+- A project that pins a commit of `main` (`@<sha> # main`) gets one for a new commit here, without a tag.
+- A container image that builds the site reads the same commit as `BRAND_COMMIT`. Dependabot moves only
+  the workflow, so the image's commit and checksums are moved by hand. The image fetches
+  `requirements.txt` and each file the action adds, `site.css`, `image-zoom.js` and
   `partials/copyright.html`, with its checksum. It installs with `pip install --require-hashes`.
 
 A project needs:
