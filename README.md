@@ -75,30 +75,37 @@ current here. How a change reaches a project depends on how it pins the action:
 - A project that pins a tag (`@<sha> # vX.Y.Z`) gets a Dependabot pull request after a new tag here.
 - A project that pins a commit of `main` (`@<sha> # main`) moves it by hand; Dependabot does not
   follow it. A container image that builds the site reads the same commit as `BRAND_COMMIT` and
-  fetches `requirements.txt` and each file the action adds, `site.css` and `partials/copyright.html`,
-  with its checksum. It installs with `pip install --require-hashes`.
+  fetches `requirements.txt` and each file the action adds, `site.css`, `image-zoom.js` and
+  `partials/copyright.html`, with its checksum. It installs with `pip install --require-hashes`.
 
 A project needs:
 
 - `zensical.toml`, starting from [`docs-site/example/zensical.toml`](docs-site/example/zensical.toml)
-  (`extra_css = ["assets/site.css"]`, `font = false`, `custom_dir = "overrides"`, the two palettes);
+  (`extra_css = ["assets/site.css"]`, `extra_javascript = ["assets/image-zoom.js"]`, `font = false`,
+  `custom_dir = "overrides"`, the two palettes);
 - a `copyright` text in `zensical.toml`: the footer link follows it, and the action fails the build
   when the link is missing;
 - `overrides/partials/.gitignore` with the line `copyright.html`: the action copies the footer in
   and owns that path, so a project keeps no `copyright.html` of its own there. The file keeps the
   folder for local previews and container builds, since Zensical stops when `custom_dir` is missing;
 - its pages in `docs/`, the icon as `docs/assets/icon.svg` (the hero shows it);
-  `docs/assets/site.css` in `.gitignore`, the action copies it in;
+  `docs/assets/site.css` and `docs/assets/image-zoom.js` in `.gitignore`, the action copies them in;
 - a workflow that checks out the project, runs `eizedev/brand/docs-site@<sha> # vX.Y.Z` (or a
   commit of `main`, see above), uploads `site/` with `actions/upload-pages-artifact` and deploys
   it with `actions/deploy-pages`;
 - the start page markup from [`docs-site/example/docs/index.md`](docs-site/example/docs/index.md)
   (`hero`, `cards`).
 
+[`docs-site/image-zoom.js`](docs-site/image-zoom.js) opens every picture of a page alone, as large as the
+window allows, with pinch zoom on a phone. A README on GitHub cannot do that, and GitHub leaves a
+light and dark pair (`<picture>`) without a link: link each screenshot to its file on the
+documentation site, `<a href="https://<site>/assets/<name>-light.png"><picture>…</picture></a>`.
+
 Local preview, from the project's root, with the locked versions (`uv run` does not check the hashes):
 
 ```sh
 curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css
+curl -fsSo docs/assets/image-zoom.js https://raw.githubusercontent.com/eizedev/brand/main/docs-site/image-zoom.js
 curl -fsSo overrides/partials/copyright.html --create-dirs https://raw.githubusercontent.com/eizedev/brand/main/docs-site/partials/copyright.html
 uv run --no-project --with-requirements https://raw.githubusercontent.com/eizedev/brand/main/docs-site/requirements.txt zensical serve
 ```

@@ -8,6 +8,7 @@ repo_url = "https://github.com/eizedev/brand"
 repo_name = "eizedev/brand"
 copyright = "Example"
 extra_css = ["assets/site.css"]
+extra_javascript = ["assets/image-zoom.js"]
 nav = [{ "Overview" = "index.md" }]
 
 [project.theme]

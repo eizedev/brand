@@ -21,6 +21,10 @@ jobs:
         with:
           working-directory: docs-site/example
       - run: test -f docs-site/example/site/index.html
+      - name: The built page loads the image popup
+        run: |
+          test -f docs-site/example/site/assets/image-zoom.js
+          grep -q 'src="./assets/image-zoom.js"' docs-site/example/site/index.html
       - name: requirements.txt is what requirements.in locks
         # Runs the command in its second line again without the hashes, so uv keeps the versions and
         # takes the hashes from PyPI. Only a new hash is no difference: a release can gain files.
