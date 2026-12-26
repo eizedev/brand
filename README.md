@@ -77,7 +77,8 @@ current here. How a change reaches a project depends on how it pins the action:
 - A container image that builds the site reads the same commit as `BRAND_COMMIT`. Dependabot moves only
   the workflow, so the image's commit and checksums are moved by hand. The image fetches
   `requirements.txt` and each file the action adds, `site.css`, `image-zoom.js` and
-  `partials/copyright.html`, with its checksum. It installs with `pip install --require-hashes`.
+  `partials/copyright.html`, with its checksum. It installs with
+  `pip install --require-hashes --only-binary :all:`.
 
 A project needs:
 
@@ -118,13 +119,17 @@ a screenshot to its light file on the documentation site, since a link cannot fo
 
 ### Local preview
 
-From the project's root, with the locked versions (`uv run` does not check the hashes):
+From the project's root, with the files of the commit the project pins:
 
 ```sh
-curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css
-curl -fsSo docs/assets/image-zoom.js https://raw.githubusercontent.com/eizedev/brand/main/docs-site/image-zoom.js
-curl -fsSo overrides/partials/copyright.html --create-dirs https://raw.githubusercontent.com/eizedev/brand/main/docs-site/partials/copyright.html
-uv run --no-project --with-requirements https://raw.githubusercontent.com/eizedev/brand/main/docs-site/requirements.txt zensical serve
+BRAND="https://raw.githubusercontent.com/eizedev/brand/<sha>/docs-site"
+curl -fsSo docs/assets/site.css "$BRAND/site.css"
+curl -fsSo docs/assets/image-zoom.js "$BRAND/image-zoom.js"
+curl -fsSo overrides/partials/copyright.html --create-dirs "$BRAND/partials/copyright.html"
+curl -fsSo /tmp/docs-site.txt "$BRAND/requirements.txt"
+uv venv --no-project --python '>=3.12' --clear /tmp/docs-site
+uv pip install --python /tmp/docs-site --no-cache --require-hashes --only-binary :all: --requirement /tmp/docs-site.txt
+/tmp/docs-site/bin/zensical serve
 ```
 
 ## Using the images in a project

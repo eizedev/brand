@@ -8,11 +8,15 @@ runs:
   using: composite
   steps:
     - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        # Not the version a project's own uv.toml or pyproject.toml asks for.
+        version: latest
+        enable-cache: false
     - name: Add the design
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        for file in docs/assets/image-zoom.js overrides/partials/copyright.html; do
+        for file in docs/assets/site.css docs/assets/image-zoom.js overrides/partials/copyright.html; do
           if git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
             echo "::error::$file belongs to the action: remove the project's own copy."
             exit 1
@@ -25,11 +29,12 @@ runs:
       # `uv run --with-requirements` ignores a wrong hash; `uv pip install` stops at it, and with
       # --require-hashes at a package without one too. Wheels only: building a source package would
       # fetch build tools the file does not lock. --no-config: a project's uv configuration files, with
-      # another index for example, do not apply here.
+      # another index for example, do not apply here. --no-cache: every
+      # run downloads the packages and checks them.
       shell: bash
       run: |
         uv venv --no-config --no-project --python '>=3.12' --clear "$RUNNER_TEMP/docs-site"
-        uv pip install --no-config --python "$RUNNER_TEMP/docs-site" --require-hashes --only-binary :all: \
+        uv pip install --no-config --no-cache --python "$RUNNER_TEMP/docs-site" --require-hashes --only-binary :all: \
           --requirement "$GITHUB_ACTION_PATH/requirements.txt"
     - name: Build
       shell: bash

@@ -21,19 +21,32 @@ jobs:
         with:
           working-directory: docs-site/example
       - run: test -f docs-site/example/site/index.html
+      - name: Prepare a project with its own copy of a shared file
+        run: |
+          cp -R docs-site/example "$RUNNER_TEMP/own-copy"
+          cd "$RUNNER_TEMP/own-copy"
+          git init --quiet
+          git add --force docs/assets/image-zoom.js
+      - uses: ./docs-site
+        id: own-copy
+        continue-on-error: true
+        with:
+          working-directory: ${{ runner.temp }}/own-copy
+      - name: The action refuses that project
+        run: test '${{ steps.own-copy.outcome }}' = failure
       - name: The example's pictures open alone, in Chromium and WebKit
         run: |
           uv run docs-site/test_image_zoom.py install
           uv run docs-site/test_image_zoom.py
       - name: requirements.txt is what requirements.in locks
-        # Runs the command in its second line again without the hashes, so uv keeps the versions and
+        # Runs the command that wrote it again without the hashes, so uv keeps the versions and
         # takes the hashes from PyPI. Only a new hash is no difference: a release can gain files.
         working-directory: docs-site
         run: |
           plain() { sed 's/ \\$//' "$1"; }
           cp requirements.txt "$RUNNER_TEMP/locked.txt"
           plain "$RUNNER_TEMP/locked.txt" | sed '/--hash=/d' > requirements.txt
-          $(sed -n '2s/^# *//p' requirements.txt) --quiet
+          uv pip compile requirements.in --universal --python-version 3.12 --generate-hashes --output-file requirements.txt --quiet
           differs=$(diff <(plain "$RUNNER_TEMP/locked.txt") <(plain requirements.txt) | grep '^[<>]' | grep -v '^> *--hash=' || true)
           if [ -n "$differs" ]; then
             echo "$differs"
