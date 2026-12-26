@@ -53,7 +53,7 @@
         }
         const link = target.closest(".md-content article a[href]:not([download], [target])");
         const inside = link && link.querySelector("img");
-        if (inside && !link.closest(".no-zoom") && link.origin === location.origin && IMAGE_FILE.test(link.pathname)) {
+        if (inside && inside.alt && !inside.closest(".no-zoom") && link.origin === location.origin && IMAGE_FILE.test(link.pathname)) {
             return { from: link, file: link.href, alt: inside.alt };
         }
         return null;
@@ -95,10 +95,12 @@
 
     function open({ from, file, alt }) {
         const box = dialogElement();
-        const big = box.querySelector("img");
+        // a new element: the old one would show the previous picture until the file has loaded
+        const big = document.createElement("img");
+        box.querySelector("img").replaceWith(big);
         big.src = file;
         big.alt = alt;
-        box.setAttribute("aria-label", alt || "Image");
+        box.setAttribute("aria-label", alt);
         opener = from;
         box.showModal();
         history.pushState({ imageZoom: true }, "");
@@ -127,9 +129,9 @@
         }
     });
 
-    // The capturing listener runs before the site's own (instant navigation), which would scroll the page
-    // to its top: the back that closes the image, or the one the close handler sends, stays here. A jump to
-    // another page closes the image and goes on.
+    // The capturing listener runs before the site's own (instant navigation), which in Firefox and Safari
+    // scrolls to the top when the tap came right after a scroll: the back that closes the image, or the one
+    // the close handler sends, stays here. A jump to another page closes the image and goes on.
     window.addEventListener("popstate", (e) => {
         if (leaving) {
             leaving = false;

@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["playwright==1.66.1"]
 # ///
-"""Opens the pictures of the built example in Chromium and WebKit, on a desktop and a phone.
+"""Opens the pictures of the built example in Chromium and WebKit, in a wide and a narrow window.
 
 Run after building docs-site/example (README, "Documentation websites"):
 uv run docs-site/test_image_zoom.py install   (once: the browsers; on Linux also their packages)
@@ -75,8 +75,10 @@ def check(page: Page, url: str) -> None:
     expect(dialog).to_be_hidden()
     assert page.evaluate("document.querySelector('h1').dataset.kept") == "yes"
 
-    # a link to an image file opens that file
+    # a link to an image file opens that file, and nothing of the picture before while it loads
+    big.evaluate("i => { i.dataset.before = 'yes' }")
     page.get_by_role("link", name="Small").click()
+    assert big.get_attribute("data-before") is None
     expect(big).to_have_attribute("src", f"{url}assets/wide.svg")
     page.keyboard.press("Escape")
     expect(dialog).to_be_hidden()
@@ -97,6 +99,12 @@ def check(page: Page, url: str) -> None:
     expect(text).to_be_visible()
     expect(page.locator("img.image-zoom")).to_have_count(1)
     second = page.url
+    page.get_by_alt_text("Not enlarged").click()
+    page.get_by_alt_text("Section").click()
+    expect(page.get_by_text("More text")).to_be_visible()
+    with page.expect_download():
+        page.get_by_role("link", name="Download").click()
+    expect(dialog).to_be_hidden()
     page.evaluate("document.querySelector('h1').dataset.kept = 'yes'")
     text.click()
     assert big.evaluate("i => getComputedStyle(i).backgroundColor") == "rgb(255, 255, 255)"
