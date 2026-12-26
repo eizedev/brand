@@ -9,7 +9,7 @@ repo_name = "eizedev/brand"
 copyright = "Example"
 extra_css = ["assets/site.css"]
 extra_javascript = ["assets/image-zoom.js"]
-nav = [{ "Overview" = "index.md" }]
+nav = [{ "Overview" = "index.md" }, { "Second page" = "second.md" }]
 
 [project.theme]
 language = "en"

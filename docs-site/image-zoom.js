@@ -9,8 +9,9 @@
  * The image itself becomes the button. An element around it would change the page's layout (a width in
  * percent, an SVG without a size) and stay in the Tab order while a theme or a layout hides the image.
  *
- * Left alone: an image without alt text, in a link or a button, and in an element with the class
- * no-zoom. A link to an image file of the same site opens that file in the dialog.
+ * Left alone: an image without alt text, in a link, a button or another control, and in an element with
+ * the class no-zoom. A link around an image that leads to an image file of the same site opens that file
+ * in the dialog.
  */
 (() => {
     if (window.__imageZoom) {
@@ -19,13 +20,14 @@
     window.__imageZoom = true;
 
     const IMAGES = '.md-content article img[alt]:not([alt=""], .image-zoom, .twemoji)';
-    const SKIP = "a, button, .no-zoom";
+    const SKIP = "a, button, label, summary, .no-zoom";
     const IMAGE_FILE = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 
     let dialog = null;
     let opener = null;
     // a history entry of its own while open: the browser's back closes the image, not the page
     let entry = false;
+    let address = "";
     // set while the close handler takes that entry back
     let leaving = false;
 
@@ -49,7 +51,7 @@
             file.hash = "";
             return { from: img, file: file.href, alt: img.alt };
         }
-        const link = target.closest(".md-content article a[href]");
+        const link = target.closest(".md-content article a[href]:not([download], [target])");
         const inside = link && link.querySelector("img");
         if (inside && !link.closest(".no-zoom") && link.origin === location.origin && IMAGE_FILE.test(link.pathname)) {
             return { from: link, file: link.href, alt: inside.alt };
@@ -75,6 +77,8 @@
                 dialog.close();
             }
         });
+        // the site's shortcuts (the next page, the search) would work on the page behind it
+        dialog.addEventListener("keydown", (e) => e.stopPropagation());
         dialog.addEventListener("close", () => {
             if (entry) {
                 entry = false;
@@ -99,6 +103,7 @@
         box.showModal();
         history.pushState({ imageZoom: true }, "");
         entry = true;
+        address = location.href;
     }
 
     // capturing: before the site's own listener (instant navigation), which would follow a link
@@ -122,14 +127,17 @@
         }
     });
 
-    // The capturing listener runs before the site's own (instant navigation), which would load the page
-    // again: the back that closes the image, or the one the close handler sends, stays here.
+    // The capturing listener runs before the site's own (instant navigation), which would scroll the page
+    // to its top: the back that closes the image, or the one the close handler sends, stays here. A jump to
+    // another page closes the image and goes on.
     window.addEventListener("popstate", (e) => {
         if (leaving) {
             leaving = false;
             e.stopImmediatePropagation();
         } else if (dialog && dialog.open) {
-            e.stopImmediatePropagation();
+            if (location.href === address) {
+                e.stopImmediatePropagation();
+            }
             entry = false;
             dialog.close();
         }

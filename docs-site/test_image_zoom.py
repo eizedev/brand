@@ -5,11 +5,14 @@
 """Opens the pictures of the built example in Chromium and WebKit, on a desktop and a phone.
 
 Run after building docs-site/example (README, "Documentation websites"):
-uv run docs-site/test_image_zoom.py   (first time: uv run --with playwright==1.66.1 playwright install chromium webkit)
+uv run docs-site/test_image_zoom.py install   (once: the browsers; on Linux also their packages)
+uv run docs-site/test_image_zoom.py
 """
 
 from __future__ import annotations
 
+import subprocess
+import sys
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -83,10 +86,52 @@ def check(page: Page, url: str) -> None:
     expect(light).to_have_count(0)
     page.get_by_role("button", name="A dark blue area").click()
     expect(big).to_have_attribute("src", f"{url}assets/wide-dark.svg")
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    page.locator("[data-md-component=palette] label:visible").first.click()
+
+    # after a switch inside the site, which swaps the content without a reload
+    page.evaluate("window.kept = 'yes'")
+    page.evaluate("document.querySelector('.md-footer__link--next, .md-nav a[href*=second]').click()")
+    text = page.get_by_role("button", name="Dark text")
+    expect(text).to_be_visible()
+    expect(page.locator("img.image-zoom")).to_have_count(1)
+    second = page.url
+    page.evaluate("document.querySelector('h1').dataset.kept = 'yes'")
+    text.click()
+    assert big.evaluate("i => getComputedStyle(i).backgroundColor") == "rgb(255, 255, 255)"
+    page.keyboard.press("p")  # the site's shortcut for the previous page
+    page.go_back()
+    expect(dialog).to_be_hidden()
+    page.set_viewport_size({"width": page.viewport_size["width"], "height": 300})
+    text.scroll_into_view_if_needed()
+    page.mouse.wheel(0, 40)
+    page.wait_for_timeout(600)  # until the browser has kept the position in its history
+    top = page.evaluate("scrollY")
+    assert top > 0
+    text.click()
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    page.wait_for_timeout(600)
+    assert page.evaluate("scrollY") == top, f"closing scrolled the page from {top} to {page.evaluate('scrollY')}"
+    assert page.url == second
+    assert page.evaluate("document.querySelector('h1').dataset.kept") == "yes", "closing loaded the page again"
+
+    # a jump past the page closes the picture and shows the page of the address
+    text.click()
+    page.evaluate("history.go(-2)")
+    expect(dialog).to_be_hidden()
+    expect(page.locator("h1")).to_contain_text("example")
+    assert page.url.split("#")[0] == url
+    assert page.evaluate("window.kept") == "yes"
     assert not errors, errors
 
 
 def main() -> None:
+    if sys.argv[1:] == ["install"]:
+        packages = ["--with-deps"] if sys.platform == "linux" else []
+        subprocess.run([sys.executable, "-m", "playwright", "install", *packages, "chromium", "webkit"], check=True)
+        return
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(SITE)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"

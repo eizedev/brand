@@ -99,12 +99,15 @@ A project needs:
 ### Pictures
 
 [`docs-site/image-zoom.js`](docs-site/image-zoom.js) opens a picture of a page alone after a click or a
-tap, with pinch zoom on a phone. Pictures without alt text, in a link to a page, or in an element with
-the class `no-zoom` stay as they are. To add it to an existing site:
+tap, with pinch zoom on a phone; a picture that links to a larger file of the site opens that one.
+Pictures without alt text, in a link to a page, or in an element with the class `no-zoom` stay as they
+are: give live examples that class, or a click on their pictures no longer reaches them. To add it to an
+existing site:
 
 - add the `extra_javascript` line and the `.gitignore` line from the list above, and delete a copy of
   the script the project has. The action warns while the line in `zensical.toml` is missing;
-- a container image that builds the site also fetches `image-zoom.js`, or its pages ask for a missing file.
+- fetch `image-zoom.js` wherever the project fetches `site.css` itself: the commands of its local preview,
+  a container image that builds the site and its tests. Without it the pages ask for a missing file.
 
 [`docs-site/test_image_zoom.py`](docs-site/test_image_zoom.py) tests it on the example in a browser.
 
