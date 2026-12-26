@@ -73,10 +73,12 @@ version and hash, and the action installs exactly those. Dependabot keeps the ac
 current here. How a change reaches a project depends on how it pins the action:
 
 - A project that pins a tag (`@<sha> # vX.Y.Z`) gets a Dependabot pull request after a new tag here.
-- A project that pins a commit of `main` (`@<sha> # main`) moves it by hand; Dependabot does not
-  follow it. A container image that builds the site reads the same commit as `BRAND_COMMIT` and
-  fetches `requirements.txt` and each file the action adds, `site.css`, `image-zoom.js` and
-  `partials/copyright.html`, with its checksum. It installs with `pip install --require-hashes`.
+- A project that pins a commit of `main` (`@<sha> # main`) gets one for a new commit here, without a tag.
+- A container image that builds the site reads the same commit as `BRAND_COMMIT`. Dependabot moves only
+  the workflow, so the image's commit and checksums are moved by hand. The image fetches
+  `requirements.txt` and each file the action adds, `site.css`, `image-zoom.js` and
+  `partials/copyright.html`, with its checksum. It installs with
+  `pip install --require-hashes --only-binary :all:`.
 
 A project needs:
 
@@ -117,13 +119,22 @@ a screenshot to its light file on the documentation site, since a link cannot fo
 
 ### Local preview
 
-From the project's root, with the locked versions (`uv run` does not check the hashes):
+From the project's root, with the files of the commit the project pins:
 
 ```sh
-curl -fsSo docs/assets/site.css https://raw.githubusercontent.com/eizedev/brand/main/docs-site/site.css
-curl -fsSo docs/assets/image-zoom.js https://raw.githubusercontent.com/eizedev/brand/main/docs-site/image-zoom.js
-curl -fsSo overrides/partials/copyright.html --create-dirs https://raw.githubusercontent.com/eizedev/brand/main/docs-site/partials/copyright.html
-uv run --no-project --with-requirements https://raw.githubusercontent.com/eizedev/brand/main/docs-site/requirements.txt zensical serve
+(
+  set -eu
+  brand="https://raw.githubusercontent.com/eizedev/brand/<sha>/docs-site"
+  venv=$(mktemp -d)
+  curl -fsSo docs/assets/site.css "$brand/site.css"
+  curl -fsSo docs/assets/image-zoom.js "$brand/image-zoom.js"
+  curl -fsSo overrides/partials/copyright.html --create-dirs "$brand/partials/copyright.html"
+  curl -fsSo "$venv/requirements.txt" "$brand/requirements.txt"
+  uv venv --no-config --no-project --python '>=3.12' "$venv/docs-site"
+  uv pip install --no-config --no-cache --python "$venv/docs-site" --require-hashes --only-binary :all: \
+    --requirement "$venv/requirements.txt"
+  "$venv/docs-site/bin/zensical" serve
+)
 ```
 
 ## Using the images in a project
