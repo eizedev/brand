@@ -122,14 +122,19 @@ a screenshot to its light file on the documentation site, since a link cannot fo
 From the project's root, with the files of the commit the project pins:
 
 ```sh
-BRAND="https://raw.githubusercontent.com/eizedev/brand/<sha>/docs-site"
-curl -fsSo docs/assets/site.css "$BRAND/site.css"
-curl -fsSo docs/assets/image-zoom.js "$BRAND/image-zoom.js"
-curl -fsSo overrides/partials/copyright.html --create-dirs "$BRAND/partials/copyright.html"
-curl -fsSo /tmp/docs-site.txt "$BRAND/requirements.txt"
-uv venv --no-project --python '>=3.12' --clear /tmp/docs-site
-uv pip install --python /tmp/docs-site --no-cache --require-hashes --only-binary :all: --requirement /tmp/docs-site.txt
-/tmp/docs-site/bin/zensical serve
+(
+  set -eu
+  brand="https://raw.githubusercontent.com/eizedev/brand/<sha>/docs-site"
+  venv=$(mktemp -d)
+  curl -fsSo docs/assets/site.css "$brand/site.css"
+  curl -fsSo docs/assets/image-zoom.js "$brand/image-zoom.js"
+  curl -fsSo overrides/partials/copyright.html --create-dirs "$brand/partials/copyright.html"
+  curl -fsSo "$venv/requirements.txt" "$brand/requirements.txt"
+  uv venv --no-config --no-project --python '>=3.12' "$venv/docs-site"
+  uv pip install --no-config --no-cache --python "$venv/docs-site" --require-hashes --only-binary :all: \
+    --requirement "$venv/requirements.txt"
+  "$venv/docs-site/bin/zensical" serve
+)
 ```
 
 ## Using the images in a project
